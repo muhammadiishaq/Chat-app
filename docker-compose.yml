@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: chattingo-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: khan123
+      MYSQL_DATABASE: chattingo_db
+      MYSQL_USER: khan
+      MYSQL_PASSWORD: khan123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    container_name: chattingo-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/chattingo_db
+      SPRING_DATASOURCE_USERNAME: khan
+      SPRING_DATASOURCE_PASSWORD: khan123
+      JWT_SECRET: eyJhbGciOiJIUzI1NiJ9.eyJSb2xlIjoiQWRtaW4iLCJJc3N1ZXIiOiJJc3N1ZXIiLCJVc2VybmFtZSI6IkphdmFJblVzZSIsImV4cCI6MTc1NjM4NzI5NSwiaWF0IjoxNzU2Mzg3Mjk1fQ.6QwfMXpvn1z0gEFDgOJGgFUqD9PKaAntotGvN3aLrmE
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+
+  frontend:
+    build: ./frontend
+    container_name: chattingo-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
